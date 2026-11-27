@@ -12,8 +12,8 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class TransactionDraft {
-    String description;
-    BigDecimal amount;
-    LocalDate date;
-    String category;
+    private String description;
+    private BigDecimal amount;
+    private LocalDate date;
+    private String category;
 }

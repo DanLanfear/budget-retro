@@ -3,6 +3,7 @@ package com.dlanfear.budget_retro_api.model;
 import com.google.cloud.Timestamp;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -16,7 +17,7 @@ import java.time.ZonedDateTime;
 public class Transaction {
     private String id;
     private String description;
-    private Double amount;
+    private BigDecimal amount;
     private LocalDate date;
     private String category;
 

@@ -1,6 +1,7 @@
 package com.dlanfear.budget_retro_api.controller;
 
 import com.dlanfear.budget_retro_api.model.Transaction;
+import com.dlanfear.budget_retro_api.model.TransactionDraft;
 import com.dlanfear.budget_retro_api.service.TransactionImportService;
 import com.dlanfear.budget_retro_api.service.TransactionService;
 import lombok.extern.slf4j.Slf4j;
@@ -41,12 +42,12 @@ public class TransactionController {
     }
 
     @PostMapping("/upload/transactions")
-    public ResponseEntity<List<Transaction>> processTransactionCsv(@RequestParam MultipartFile file) {
+    public ResponseEntity<List<TransactionDraft>> processTransactionCsv(@RequestParam MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
         try {
-            List<Transaction> transactions = this.transactionImportService.processTransactions(file);
+            List<TransactionDraft> transactions = this.transactionImportService.previewTransactions(file);
             return ResponseEntity.ok(transactions);
         } catch (IOException e) {
             log.error("Error processing file: {}", e.getMessage());

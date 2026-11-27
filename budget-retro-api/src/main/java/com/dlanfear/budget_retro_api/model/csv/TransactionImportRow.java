@@ -2,6 +2,8 @@ package com.dlanfear.budget_retro_api.model.csv;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 
 @Builder
 @AllArgsConstructor
@@ -12,6 +14,6 @@ import lombok.*;
 public class TransactionImportRow {
     private String date;
     private String description;
-    private Double amount;
+    private BigDecimal amount;
     private String category;
 }
