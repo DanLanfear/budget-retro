@@ -17,12 +17,12 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class CsvService {
+public class TransactionImportService {
 
     private final TransactionMapper transactionMapper;
 
     @Autowired
-    public CsvService(TransactionMapper mapper) {
+    public TransactionImportService(TransactionMapper mapper) {
         this.transactionMapper = mapper;
     }
 

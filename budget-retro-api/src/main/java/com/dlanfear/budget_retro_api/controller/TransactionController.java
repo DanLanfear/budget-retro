@@ -1,7 +1,7 @@
 package com.dlanfear.budget_retro_api.controller;
 
 import com.dlanfear.budget_retro_api.model.Transaction;
-import com.dlanfear.budget_retro_api.service.CsvService;
+import com.dlanfear.budget_retro_api.service.TransactionImportService;
 import com.dlanfear.budget_retro_api.service.TransactionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +20,12 @@ import java.util.List;
 public class TransactionController {
 
     private final TransactionService transactionService;
-    private final CsvService csvService;
+    private final TransactionImportService transactionImportService;
 
     @Autowired
-    public TransactionController(TransactionService transactionService, CsvService csvService) {
+    public TransactionController(TransactionService transactionService, TransactionImportService transactionImportService) {
         this.transactionService = transactionService;
-        this.csvService = csvService;
+        this.transactionImportService = transactionImportService;
     }
 
     @GetMapping()
@@ -46,7 +46,7 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            List<Transaction> transactions = this.csvService.processTransactions(file);
+            List<Transaction> transactions = this.transactionImportService.processTransactions(file);
             return ResponseEntity.ok(transactions);
         } catch (IOException e) {
             log.error("Error processing file: {}", e.getMessage());
