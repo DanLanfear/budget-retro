@@ -9,7 +9,7 @@ import lombok.*;
 @Getter
 @Setter
 @JsonPropertyOrder({"date", "description", "amount", "category"})
-public class TransactionCsvRecord {
+public class TransactionImportRow {
     private String date;
     private String description;
     private Double amount;

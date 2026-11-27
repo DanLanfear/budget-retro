@@ -1,7 +1,7 @@
 package com.dlanfear.budget_retro_api.mapper;
 
 import com.dlanfear.budget_retro_api.model.Transaction;
-import com.dlanfear.budget_retro_api.model.csv.TransactionCsvRecord;
+import com.dlanfear.budget_retro_api.model.csv.TransactionImportRow;
 import com.dlanfear.budget_retro_api.model.documents.TransactionDocument;
 import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
@@ -20,7 +20,7 @@ public class TransactionMapper {
      * @param transactionCSV The CSV record
      * @return A Transaction object
      */
-    public Transaction toTransaction(TransactionCsvRecord transactionCSV) {
+    public Transaction toTransaction(TransactionImportRow transactionCSV) {
         if (transactionCSV == null) {
             return null;
         }
