@@ -65,10 +65,10 @@ function ImportPage() {
                 <span className="upload-icon"></span>
                 {/*<span className="upload-icon"><FileUp size={28}/></span>*/}
                 <strong>Choose a data file</strong>
-                <span>CSV or JSON · Click to browse</span>
+                <span>CSV · Click to browse</span>
                 <input
                     type="file"
-                    accept=".csv,.json,application/json,text/csv"
+                    accept=".csv,text/csv"
                     onChange={(e) => handleFile(e.target.files?.[0])}
                 />
             </label>
