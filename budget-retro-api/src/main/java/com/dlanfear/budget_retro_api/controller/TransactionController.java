@@ -36,8 +36,8 @@ public class TransactionController {
     }
 
     @PostMapping()
-    public ResponseEntity<List<Transaction>> saveTransactions(@RequestBody List<Transaction> transactions) {
-        List<Transaction> savedTransactions = transactionService.saveTransactions(transactions);
+    public ResponseEntity<List<Transaction>> saveTransactions(@RequestBody List<TransactionDraft> drafts) {
+        List<Transaction> savedTransactions = transactionService.saveTransactions(drafts);
         return ResponseEntity.ok(savedTransactions);
     }
 

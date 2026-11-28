@@ -2,8 +2,10 @@ package com.dlanfear.budget_retro_api.service;
 
 import com.dlanfear.budget_retro_api.mapper.TransactionMapper;
 import com.dlanfear.budget_retro_api.model.Transaction;
+import com.dlanfear.budget_retro_api.model.TransactionDraft;
 import com.dlanfear.budget_retro_api.model.documents.TransactionDocument;
 import com.dlanfear.budget_retro_api.repository.TransactionRepository;
+import com.dlanfear.budget_retro_api.validator.TransactionDraftValidator;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,21 +21,28 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final TransactionMapper transactionMapper;
+    private final TransactionDraftValidator transactionDraftValidator;
 
     @Autowired
-    public TransactionService(TransactionRepository transactionRepository, TransactionMapper transactionMapper) {
+    public TransactionService(TransactionRepository transactionRepository, TransactionMapper transactionMapper, TransactionDraftValidator transactionDraftValidator) {
         this.transactionRepository = transactionRepository;
         this.transactionMapper = transactionMapper;
+        this.transactionDraftValidator = transactionDraftValidator;
     }
 
     /**
      * Saves all transactions to the database
      *
-     * @param transactions The list of transactions to save
+     * @param drafts The list of transactions to save as drafts
      * @return The saved transactions
      */
-    public List<Transaction> saveTransactions(List<Transaction> transactions) {
-        log.info("Processing {} transactions", transactions.size());
+    public List<Transaction> saveTransactions(List<TransactionDraft> drafts) {
+        log.info("Processing {} transactions", drafts.size());
+        List<Transaction> transactions = drafts.stream()
+                .map(transactionDraftValidator::validate)
+                .map(transactionMapper::toTransaction)
+                .toList();
+
         List<TransactionDocument> documents = new ArrayList<>();
         for (Transaction transaction : transactions) {
             TransactionDocument document = transactionMapper.toDocument(transaction);
