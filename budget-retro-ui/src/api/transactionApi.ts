@@ -1,5 +1,6 @@
 import {createApiClient} from "./apiClient.ts";
 import type {Transaction} from "../types/transaction.tsx";
+import type {TransactionDraft} from "../types/transactionDraft.tsx";
 
 
 const transactionApi = createApiClient("/api/v1/transactions");
@@ -19,7 +20,7 @@ export async function getTransactions(): Promise<Transaction[]> {
  * Process transaction csv file and return a list of transactions from it
  * @param file the file with all the transactions
  */
-export async function processTransactionCsv(file: File): Promise<Transaction[]> {
+export async function processTransactionCsv(file: File): Promise<TransactionDraft[]> {
     try {
         const payload = new FormData();
         payload.append("file", file);
@@ -35,7 +36,7 @@ export async function processTransactionCsv(file: File): Promise<Transaction[]> 
  * Saves a list of transactions to the database
  * @param transactions
  */
-export async function saveTransactions(transactions: Transaction[]): Promise<Transaction[]> {
+export async function saveTransactions(transactions: TransactionDraft[]): Promise<Transaction[]> {
     try {
         const response = await transactionApi.post("", transactions);
         return response.data;

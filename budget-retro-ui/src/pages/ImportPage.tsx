@@ -1,10 +1,10 @@
 import {useState} from "react";
-import DataTable from "../components/DataTable.tsx";
-import type {Transaction} from "../types/transaction.tsx";
 import {processTransactionCsv, saveTransactions} from "../api/transactionApi.ts";
+import type {TransactionDraft} from "../types/transactionDraft.tsx";
+import TransactionDraftTable from "../components/TransactionDraftTable.tsx";
 
 function ImportPage() {
-    const [preview, setPreview] = useState<Transaction[]>([]);
+    const [preview, setPreview] = useState<TransactionDraft[]>([]);
     const [filename, setFilename] = useState("");
     const [message, setMessage] = useState("");
 
@@ -16,7 +16,7 @@ function ImportPage() {
 
         try {
             const text = await file.text();
-            let rows: Transaction[];
+            let rows: TransactionDraft[];
 
             if (file.name.toLowerCase().endsWith(".csv")) {
                 const lines = text.trim().split(/\r?\n/);
@@ -36,6 +36,14 @@ function ImportPage() {
                 error instanceof Error ? error.message : "Unable to read file."
             );
         }
+    }
+
+    function updateDraft(index: number, changes: Partial<TransactionDraft>) {
+        setPreview(current =>
+            current.map((draft, draftIndex) =>
+                draftIndex === index ? {...draft, ...changes} : draft
+            )
+        );
     }
 
     async function submit() {
@@ -90,7 +98,7 @@ function ImportPage() {
             </div>
 
             {preview.length > 0 ? (
-                <DataTable rows={preview}/>
+                <TransactionDraftTable rows={preview} onChange={updateDraft}></TransactionDraftTable>
             ) : (
                 <div className="empty-card">
                     Your uploaded objects will appear here for review.
