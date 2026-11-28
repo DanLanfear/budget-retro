@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 @Component
 public class TransactionMapper {
@@ -27,14 +28,19 @@ public class TransactionMapper {
             return null;
         }
         // Turn date string in csv to localDate
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
-        LocalDate date = LocalDate.parse(row.getDate(), formatter);
-
+        LocalDate date = null;
+        if (row.getDate() != null) {
+            try {
+                date = LocalDate.parse(row.getDate().trim(), DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+            } catch (DateTimeParseException exception) {
+                throw new IllegalArgumentException("Invalid date: " + row.getDate(), exception);
+            }
+        }
         return TransactionDraft.builder()
                 .date(date)
-                .description(row.getDescription().trim())
+                .description(row.getDescription())
                 .amount(row.getAmount())
-                .category(row.getCategory().trim())
+                .category(row.getCategory())
                 .build();
     }
 

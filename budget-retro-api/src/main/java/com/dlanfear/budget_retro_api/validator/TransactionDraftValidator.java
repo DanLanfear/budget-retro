@@ -3,6 +3,8 @@ package com.dlanfear.budget_retro_api.validator;
 import com.dlanfear.budget_retro_api.model.TransactionDraft;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+
 @Component
 public class TransactionDraftValidator {
 
@@ -13,6 +15,9 @@ public class TransactionDraftValidator {
      * @return the validated and normalized transaction draft
      */
     public TransactionDraft validate(TransactionDraft draft) {
+        if (draft == null) {
+            throw new IllegalArgumentException("Transaction draft is required");
+        }
         String description = normalize(draft.getDescription());
         String category = normalize(draft.getCategory());
 
@@ -21,6 +26,9 @@ public class TransactionDraftValidator {
         }
         if (draft.getAmount() == null) {
             throw new IllegalArgumentException("Amount is required");
+        }
+        if (draft.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+            throw new IllegalArgumentException("Amount must not be zero");
         }
         if (draft.getDate() == null) {
             throw new IllegalArgumentException("Date is required");
