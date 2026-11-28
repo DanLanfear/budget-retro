@@ -3,6 +3,7 @@ package com.dlanfear.budget_retro_api.service;
 import com.dlanfear.budget_retro_api.mapper.TransactionMapper;
 import com.dlanfear.budget_retro_api.model.TransactionDraft;
 import com.dlanfear.budget_retro_api.model.csv.TransactionImportRow;
+import com.dlanfear.budget_retro_api.validator.TransactionDraftValidator;
 import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
@@ -20,10 +21,12 @@ import java.util.List;
 public class TransactionImportService {
 
     private final TransactionMapper transactionMapper;
+    private final TransactionDraftValidator transactionDraftValidator;
 
     @Autowired
-    public TransactionImportService(TransactionMapper mapper) {
+    public TransactionImportService(TransactionMapper mapper, TransactionDraftValidator validator) {
         this.transactionMapper = mapper;
+        this.transactionDraftValidator = validator;
     }
 
     /**
@@ -43,6 +46,7 @@ public class TransactionImportService {
 
     /**
      * Parses a multipart file and extracts the rows from it
+     *
      * @param file the file to read
      * @return the rows from the file
      * @throws IOException on failure to read the file
@@ -66,18 +70,7 @@ public class TransactionImportService {
      * @return a TransactionDraft object with the normalized values
      */
     private TransactionDraft normalizeAndValidate(TransactionImportRow row) {
-        if (row.getAmount() == null) {
-            log.warn("Skipping row due to missing amount: {}", row);
-            return null;
-        }
-        if (row.getDate() == null || row.getDate().isEmpty()) {
-            log.warn("Skipping row due to missing date: {}", row);
-            return null;
-        }
-        if (row.getDescription() == null || row.getDescription().isEmpty()) {
-            row.setDescription("Unknown");
-        }
-
-        return transactionMapper.toDraft(row);
+        TransactionDraft draft = transactionMapper.toDraft(row);
+        return transactionDraftValidator.validate(draft);
     }
 }
