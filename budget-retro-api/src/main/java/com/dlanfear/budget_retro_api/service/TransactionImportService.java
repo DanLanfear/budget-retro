@@ -40,7 +40,8 @@ public class TransactionImportService {
         List<TransactionImportRow> rows = parse(file);
 
         return rows.stream()
-                .map(this::normalizeAndValidate)
+                .map(transactionMapper::toDraft)
+                .map(transactionDraftValidator::validate)
                 .toList();
     }
 
@@ -61,16 +62,5 @@ public class TransactionImportService {
             System.out.println("Error processing file: " + e.getMessage());
             throw e;
         }
-    }
-
-    /**
-     * Normalizes input and validates that data is present
-     *
-     * @param row the row to validate
-     * @return a TransactionDraft object with the normalized values
-     */
-    private TransactionDraft normalizeAndValidate(TransactionImportRow row) {
-        TransactionDraft draft = transactionMapper.toDraft(row);
-        return transactionDraftValidator.validate(draft);
     }
 }
