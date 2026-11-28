@@ -23,7 +23,7 @@ export async function processTransactionCsv(file: File): Promise<Transaction[]> 
     try {
         const payload = new FormData();
         payload.append("file", file);
-        const response = await transactionApi.post('/upload/transactions', payload);
+        const response = await transactionApi.post('/preview', payload);
         return response.data;
     } catch (error) {
         console.error("Error processing file: ", error);

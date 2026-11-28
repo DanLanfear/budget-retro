@@ -41,7 +41,7 @@ public class TransactionController {
         return ResponseEntity.ok(savedTransactions);
     }
 
-    @PostMapping("/upload/transactions")
+    @PostMapping("/preview")
     public ResponseEntity<List<TransactionDraft>> processTransactionCsv(@RequestParam MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().build();
