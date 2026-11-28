@@ -1,7 +1,8 @@
 package com.dlanfear.budget_retro_api.controller;
 
 import com.dlanfear.budget_retro_api.model.Transaction;
-import com.dlanfear.budget_retro_api.service.CsvService;
+import com.dlanfear.budget_retro_api.model.TransactionDraft;
+import com.dlanfear.budget_retro_api.service.TransactionImportService;
 import com.dlanfear.budget_retro_api.service.TransactionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +21,12 @@ import java.util.List;
 public class TransactionController {
 
     private final TransactionService transactionService;
-    private final CsvService csvService;
+    private final TransactionImportService transactionImportService;
 
     @Autowired
-    public TransactionController(TransactionService transactionService, CsvService csvService) {
+    public TransactionController(TransactionService transactionService, TransactionImportService transactionImportService) {
         this.transactionService = transactionService;
-        this.csvService = csvService;
+        this.transactionImportService = transactionImportService;
     }
 
     @GetMapping()
@@ -35,18 +36,18 @@ public class TransactionController {
     }
 
     @PostMapping()
-    public ResponseEntity<List<Transaction>> saveTransactions(@RequestBody List<Transaction> transactions) {
-        List<Transaction> savedTransactions = transactionService.saveTransactions(transactions);
+    public ResponseEntity<List<Transaction>> saveTransactions(@RequestBody List<TransactionDraft> drafts) {
+        List<Transaction> savedTransactions = transactionService.saveTransactions(drafts);
         return ResponseEntity.ok(savedTransactions);
     }
 
-    @PostMapping("/upload/transactions")
-    public ResponseEntity<List<Transaction>> processTransactionCsv(@RequestParam MultipartFile file) {
+    @PostMapping("/preview")
+    public ResponseEntity<List<TransactionDraft>> processTransactionCsv(@RequestParam MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
         try {
-            List<Transaction> transactions = this.csvService.processTransactions(file);
+            List<TransactionDraft> transactions = this.transactionImportService.previewTransactions(file);
             return ResponseEntity.ok(transactions);
         } catch (IOException e) {
             log.error("Error processing file: {}", e.getMessage());

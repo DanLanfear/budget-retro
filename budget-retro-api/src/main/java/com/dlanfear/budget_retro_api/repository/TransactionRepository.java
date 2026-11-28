@@ -65,12 +65,20 @@ public class TransactionRepository {
                     transaction.setId(docRef.getId());
                 }
                 batch.set(docRef, transaction);
-
-                try {
-                    batch.commit().get();
-                } catch (Exception e) {
-                    System.err.println("Batch write failed: " + e.getMessage());
-                }
+            }
+            try {
+                batch.commit().get();
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(
+                        "Transaction save interrupted",
+                        exception
+                );
+            } catch (ExecutionException exception) {
+                throw new RuntimeException(
+                        "Transaction batch save failed",
+                        exception
+                );
             }
         }
         return transactions;

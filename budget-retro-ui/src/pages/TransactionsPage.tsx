@@ -25,7 +25,7 @@ export function TransactionsPage() {
                 value.toLowerCase().includes(search.toLowerCase())
             );
 
-            const matchesMonth = !month || item.date.startsWith(month);
+            const matchesMonth = !month || item.date.toString().startsWith(month);
             return matchesSearch && matchesMonth;
         });
     }, [rows, search, month]);

@@ -1,38 +1,55 @@
 package com.dlanfear.budget_retro_api.mapper;
 
 import com.dlanfear.budget_retro_api.model.Transaction;
-import com.dlanfear.budget_retro_api.model.csv.TransactionCsvRecord;
+import com.dlanfear.budget_retro_api.model.TransactionDraft;
+import com.dlanfear.budget_retro_api.model.csv.TransactionImportRow;
 import com.dlanfear.budget_retro_api.model.documents.TransactionDocument;
 import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 @Component
 public class TransactionMapper {
 
     /**
-     * Converts an object from a CSV record to a domain object
+     * Converts an object from a CSV record to a draft object
      *
-     * @param transactionCSV The CSV record
+     * @param row The CSV record
      * @return A Transaction object
      */
-    public Transaction toTransaction(TransactionCsvRecord transactionCSV) {
-        if (transactionCSV == null) {
+    public TransactionDraft toDraft(TransactionImportRow row) {
+        if (row == null) {
             return null;
         }
-        // Turn date string in csv to localdate
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
-        LocalDate date = LocalDate.parse(transactionCSV.getDate(), formatter);
-
-        return Transaction.builder()
+        // Turn date string in csv to localDate
+        LocalDate date = null;
+        if (row.getDate() != null) {
+            try {
+                date = LocalDate.parse(row.getDate().trim(), DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+            } catch (DateTimeParseException exception) {
+                throw new IllegalArgumentException("Invalid date: " + row.getDate(), exception);
+            }
+        }
+        return TransactionDraft.builder()
                 .date(date)
-                .description(transactionCSV.getDescription().trim())
-                .amount(transactionCSV.getAmount())
-                .category(transactionCSV.getCategory().trim())
+                .description(row.getDescription())
+                .amount(row.getAmount())
+                .category(row.getCategory())
+                .build();
+    }
+
+    public Transaction toTransaction(TransactionDraft draft) {
+        return Transaction.builder()
+                .description(draft.getDescription())
+                .amount(draft.getAmount())
+                .date(draft.getDate())
+                .category(draft.getCategory())
                 .build();
     }
 
@@ -46,7 +63,7 @@ public class TransactionMapper {
         Transaction transaction = new Transaction();
         transaction.setId(document.getId());
         transaction.setDescription(document.getString("description"));
-        transaction.setAmount(document.getDouble("amount"));
+        transaction.setAmount(BigDecimal.valueOf(document.getDouble("amount")));
         transaction.setDate(parseDate(document.getTimestamp("date")));
         transaction.setCategory(document.getString("category"));
         return transaction;
@@ -65,7 +82,7 @@ public class TransactionMapper {
         TransactionDocument document = new TransactionDocument();
         document.setId(transaction.getId());
         document.setDescription(transaction.getDescription());
-        document.setAmount(transaction.getAmount());
+        document.setAmount(transaction.getAmount().doubleValue());
         document.setDate(transaction.getTimestamp());
         document.setCategory(transaction.getCategory());
         return document;

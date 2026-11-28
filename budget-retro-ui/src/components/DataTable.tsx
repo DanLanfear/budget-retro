@@ -16,7 +16,7 @@ function DataTable({rows}: { rows: Transaction[] }) {
                 {rows.map((item) => (
                     <tr key={item.id}>
                         <td className="cell-name">{item.description}</td>
-                        <td>{item.date}</td>
+                        <td>{item.date.toString()}</td>
                         <td>{item.amount}</td>
                         <td>{item.category}</td>
                     </tr>
