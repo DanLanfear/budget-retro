@@ -63,7 +63,7 @@ public class TransactionMapper {
         Transaction transaction = new Transaction();
         transaction.setId(document.getId());
         transaction.setDescription(document.getString("description"));
-        transaction.setAmount(document.get("amount", BigDecimal.class));
+        transaction.setAmount(BigDecimal.valueOf(document.getDouble("amount")));
         transaction.setDate(parseDate(document.getTimestamp("date")));
         transaction.setCategory(document.getString("category"));
         return transaction;
@@ -82,7 +82,7 @@ public class TransactionMapper {
         TransactionDocument document = new TransactionDocument();
         document.setId(transaction.getId());
         document.setDescription(transaction.getDescription());
-        document.setAmount(transaction.getAmount());
+        document.setAmount(transaction.getAmount().doubleValue());
         document.setDate(transaction.getTimestamp());
         document.setCategory(transaction.getCategory());
         return document;
