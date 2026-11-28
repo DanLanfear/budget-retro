@@ -26,7 +26,7 @@ public class TransactionMapper {
         if (row == null) {
             return null;
         }
-        // Turn date string in csv to localdate
+        // Turn date string in csv to localDate
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
         LocalDate date = LocalDate.parse(row.getDate(), formatter);
 
